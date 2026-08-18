@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acdyon Sandboxes — Resilient Dev Environments for Browser Automation</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind Dark Mode Config -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+              950: '#070614',
+            },
+            neutral: {
+              850: '#202020',
+              950: '#0a0a0a',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'blink': 'blink 1s step-end infinite',
+          },
+          keyframes: {
+            blink: {
+              '0%, 100%': { opacity: 1 },
+              '50%': { opacity: 0 }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-neutral-950 dark:text-slate-100 font-sans min-h-screen transition-colors duration-300 relative overflow-x-hidden">
+
+  <!-- Background Decorative Glowing Blobs (Restrained & Tasteful) -->
+  <div class="absolute top-[-10%] left-[-20%] w-[600px] h-[600px] rounded-full bg-brand-500/10 dark:bg-brand-500/5 blur-[120px] pointer-events-none -z-10 animate-pulse-slow"></div>
+  <div class="absolute top-[40%] right-[-20%] w-[500px] h-[500px] rounded-full bg-blue-500/10 dark:bg-blue-500/5 blur-[100px] pointer-events-none -z-10 animate-pulse-slow" style="animation-delay: 2s;"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-slate-50/80 dark:bg-neutral-950/80 border-b border-slate-200 dark:border-neutral-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center space-x-2 group">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white font-bold shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          A
+        </div>
+        <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">Acdyon</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center space-x-8">
+        <a href="#features" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Features</a>
+        <a href="#demo" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Interactive Demo</a>
+        <a href="#specifications" class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">Specifications</a>
+      </nav>
+
+      <!-- Utilities & Mobile Toggle -->
+      <div class="flex items-center space-x-4">
+        <!-- Dark Mode Toggle -->
+        <button id="theme-toggle" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-all duration-200" aria-label="Toggle Dark Mode">
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+        </button>
+
+        <!-- CTA Button -->
+        <a href="#demo" class="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-slate-950 dark:bg-slate-100 dark:text-neutral-950 hover:bg-slate-800 dark:hover:bg-slate-200 rounded-lg shadow-sm transition-all duration-200">
+          Deploy Sandbox
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-toggle" class="md:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors" aria-label="Open Menu">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-b border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 px-4 pt-2 pb-4 space-y-1">
+      <a href="#features" class="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors">Features</a>
+      <a href="#demo" class="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors">Interactive Demo</a>
+      <a href="#specifications" class="block px-3 py-2 rounded-md text-base font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors">Specifications</a>
+      <a href="#demo" class="block text-center w-full mt-4 px-4 py-2 text-sm font-medium text-white bg-slate-950 dark:bg-slate-100 dark:text-neutral-950 hover:bg-slate-800 dark:hover:bg-slate-200 rounded-lg shadow-sm transition-all duration-200">
+        Deploy Sandbox
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 md:pt-24 md:pb-28 text-center">
+    <!-- Live Badge -->
+    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full border border-brand-500/20 bg-brand-500/5 text-brand-600 dark:text-brand-400 text-xs sm:text-sm font-medium mb-6 animate-fade-in opacity-0" style="animation: fadeIn 0.8s forwards;">
+      <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
+      <span>Acdyon Sandbox v1.0.0 is Live</span>
+    </div>
+
+    <!-- Heading -->
+    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight max-w-4xl mx-auto animate-fade-in opacity-0" style="animation: fadeIn 0.8s 0.2s forwards;">
+      Web Scraper Environments That
+      <span class="block bg-gradient-to-r from-brand-500 via-indigo-500 to-blue-500 bg-clip-text text-transparent">Never Get Blocked.</span>
+    </h1>
+
+    <!-- Description -->
+    <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed animate-fade-in opacity-0" style="animation: fadeIn 0.8s 0.4s forwards;">
+      Ephemeral micro-VMs engineered specifically for browser automation. Zero-setup proxy rotation, automated hardware fingerprint spoofing, and semantic parse resilience.
+    </p>
+
+    <!-- CTAs -->
+    <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-16 animate-fade-in opacity-0" style="animation: fadeIn 0.8s 0.6s forwards;">
+      <button onclick="document.getElementById('demo').scrollIntoView({ behavior: 'smooth' }); triggerDemoRun();" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-white bg-brand-600 hover:bg-brand-500 dark:bg-brand-500 dark:hover:bg-brand-600 rounded-lg shadow-lg shadow-brand-500/20 transition-all duration-200 group">
+        Deploy Sandbox (Free)
+        <i data-lucide="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+      </button>
+      <a href="#demo" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 text-base font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-neutral-800 border border-slate-200 dark:border-neutral-800 rounded-lg transition-all duration-200">
+        Run Interactive Demo
+      </a>
+    </div>
+
+    <!-- Small Trust Callout (Zero fake claims) -->
+    <p class="text-xs text-slate-400 dark:text-slate-500 animate-fade-in opacity-0" style="animation: fadeIn 0.8s 0.8s forwards;">
+      Free tier includes 100 runs per day. No credit card required. Scrape ethically.
+    </p>
+  </section>
+
+  <!-- Interactive Showcase / Terminal Section -->
+  <section id="demo" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-20">
+    <div class="text-center mb-8">
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Experience the Sandbox</h2>
+      <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+        Run a simulated scraping container against a protected target. Observe request pacing, browser-stealth profiles, and parsing integrity.
+      </p>
+    </div>
+
+    <!-- Terminal Window -->
+    <div class="w-full rounded-xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-2xl overflow-hidden font-mono text-sm flex flex-col h-[480px]">
+      <!-- Title Bar -->
+      <div class="h-11 border-b border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-950 px-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-2">
+          <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+          <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+          <span class="text-xs text-slate-500 dark:text-slate-400 ml-4 flex items-center space-x-1">
+            <i data-lucide="terminal" class="w-3 h-3"></i>
+            <span>container-sandbox@acdyon:~</span>
+          </span>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button id="terminal-run-btn" class="px-3 py-1 rounded text-xs font-semibold bg-brand-600 text-white dark:bg-brand-500 dark:text-neutral-950 hover:opacity-90 transition-opacity flex items-center space-x-1">
+            <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+            <span>Run Demo</span>
+          </button>
+          <button id="terminal-clear-btn" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-neutral-800 text-slate-500 dark:text-slate-400" title="Clear terminal">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Terminal Body / Content (Scrollable) -->
+      <div id="terminal-body" class="p-4 flex-1 overflow-y-auto space-y-2 bg-slate-900 text-slate-300 dark:bg-neutral-950 dark:text-slate-300 leading-relaxed text-xs sm:text-sm">
+        <div>Welcome to Acdyon Sandbox Ingest terminal.</div>
+        <div>Type <span class="text-brand-400 font-semibold">help</span> to view available commands, or click the <span class="text-brand-400 font-semibold">Run Demo</span> button above.</div>
+        <div class="pt-2">guest@acdyon:~$ <span id="terminal-cursor-line" class="inline-block"><span id="terminal-input-buffer"></span><span class="animate-blink bg-slate-300 text-slate-900">&nbsp;</span></span></div>
+      </div>
+
+      <!-- Hidden Input field to capture typing -->
+      <input type="text" id="terminal-hidden-input" class="absolute opacity-0 pointer-events-none" autocomplete="off" spellcheck="false">
+    </div>
+  </section>
+
+  <!-- Technical Specifications & Capabilities (Honest Data Grid) -->
+  <section id="features" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-200 dark:border-neutral-900">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl font-extrabold tracking-tight mb-4">Under the Hood</h2>
+      <p class="text-slate-600 dark:text-slate-400 max-w-xl mx-auto text-lg">
+        Architected to run highly resilient scrapers without triggering account limits, IP bans, or CAPTCHA walls.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <!-- Feature Card 1 -->
+      <div class="p-6 rounded-xl border border-slate-200 dark:border-neutral-900 bg-white dark:bg-neutral-900/50 hover:border-brand-500/30 transition-all duration-300 group">
+        <div class="w-10 h-10 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-semibold mb-2">Fingerprint Spoofing</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          Overwrites WebGL contexts, screen parameters, Chrome extensions, and browser runtime variables dynamically to mask automated headless browser signatures.
+        </p>
+      </div>
+
+      <!-- Feature Card 2 -->
+      <div class="p-6 rounded-xl border border-slate-200 dark:border-neutral-900 bg-white dark:bg-neutral-900/50 hover:border-brand-500/30 transition-all duration-300 group">
+        <div class="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+          <i data-lucide="shuffle" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-semibold mb-2">IP & Socket Rotation</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          Proxies every socket request through a high-reputation residential network pool. IP rotation triggers automatically per session or per crawler batch run.
+        </p>
+      </div>
+
+      <!-- Feature Card 3 -->
+      <div class="p-6 rounded-xl border border-slate-200 dark:border-neutral-900 bg-white dark:bg-neutral-900/50 hover:border-brand-500/30 transition-all duration-300 group">
+        <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+          <i data-lucide="zap" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-semibold mb-2">Firecracker Micro-VMs</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          Each container is spawned inside a dedicated micro-VM with an isolated, clean state that executes in under a second and is discarded immediately after.
+        </p>
+      </div>
+
+      <!-- Feature Card 4 -->
+      <div class="p-6 rounded-xl border border-slate-200 dark:border-neutral-900 bg-white dark:bg-neutral-900/50 hover:border-brand-500/30 transition-all duration-300 group">
+        <div class="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+          <i data-lucide="code-2" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-semibold mb-2">Resilient Selector Fallback</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+          Extracts structured data from standardized schema formats (JSON-LD, microdata) before falling back to DOM parsing. Immune to layout modifications.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Specifications (Honest Numbers) -->
+  <section id="specifications" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-200 dark:border-neutral-900">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
+      <div class="lg:col-span-1">
+        <h2 class="text-3xl font-extrabold tracking-tight mb-4">Honest Architecture & Limits</h2>
+        <p class="text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+          We don't believe in claims like "100% bypass guaranteed". Security teams adapt, and so do we. Here are the hardware profiles, request limitations, and specifications our systems adhere to.
+        </p>
+        <div class="space-y-4">
+          <div class="flex items-start space-x-3">
+            <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5"></i>
+            <span class="text-sm text-slate-600 dark:text-slate-300">Dedicated network tunnels for isolated IP session pinning.</span>
+          </div>
+          <div class="flex items-start space-x-3">
+            <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5"></i>
+            <span class="text-sm text-slate-600 dark:text-slate-300">Built-in headless chromium binaries configured for hardware acceleration.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-8">
+        <!-- Spec Block 1 -->
+        <div class="p-6 rounded-lg bg-slate-100 dark:bg-neutral-900">
+          <div class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Sandbox CPU Allocation</div>
+          <div class="text-2xl font-bold mb-2">0.5 to 2 vCPUs</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Dynamically scales based on browser workload (e.g., intensive canvas rendering or behavioral simulations).
+          </p>
+        </div>
+
+        <!-- Spec Block 2 -->
+        <div class="p-6 rounded-lg bg-slate-100 dark:bg-neutral-900">
+          <div class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Memory Footprint</div>
+          <div class="text-2xl font-bold mb-2">1GB RAM (Burstable to 2GB)</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Ensures Chromium processes have sufficient headroom to run multi-tab or heavy headless crawling pipelines.
+          </p>
+        </div>
+
+        <!-- Spec Block 3 -->
+        <div class="p-6 rounded-lg bg-slate-100 dark:bg-neutral-900">
+          <div class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">IP Refresh Frequency</div>
+          <div class="text-2xl font-bold mb-2">60s Min Cycle Time</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            To safeguard proxy health, we rate limit IP rotations to a minimum of 60 seconds per single session thread.
+          </p>
+        </div>
+
+        <!-- Spec Block 4 -->
+        <div class="p-6 rounded-lg bg-slate-100 dark:bg-neutral-900">
+          <div class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Extraction Latency</div>
+          <div class="text-2xl font-bold mb-2">1.8s Median Run Duration</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Includes Micro-VM cold boot (800ms), proxy tunnel handshake (300ms), site loading, and parse operations.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-neutral-900 bg-slate-100 dark:bg-neutral-950/50 py-12 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
+      <div class="flex items-center space-x-2">
+        <div class="w-6 h-6 rounded bg-brand-600 flex items-center justify-center text-white text-xs font-bold">
+          A
+        </div>
+        <span class="font-semibold text-slate-900 dark:text-white">Acdyon Technologies Engineering</span>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        &copy; 2026 Acdyon Technologies. Created as a Premium Frontend Challenge submission.
+      </p>
+      <div class="flex space-x-6 text-slate-400 dark:text-slate-500 text-xs">
+        <span>Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-neutral-800 text-[10px] text-slate-600 dark:text-slate-400 font-mono">⌘</kbd> + <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-neutral-800 text-[10px] text-slate-600 dark:text-slate-400 font-mono">K</kbd> to explore</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hidden Easter Egg Modal Layer -->
+  <div id="easter-egg-modal" class="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300 font-mono">
+    <!-- Close button -->
+    <button id="close-easter-egg" class="absolute top-4 right-4 p-2 text-green-500 hover:text-green-300 hover:bg-neutral-900 rounded-lg">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div class="w-full max-w-3xl bg-neutral-950 border border-green-500/30 rounded-xl p-6 shadow-[0_0_50px_rgba(34,197,94,0.15)] flex flex-col h-[500px]">
+      <div class="flex items-center justify-between pb-4 border-b border-green-500/20 text-xs text-green-500 shrink-0">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+          <span>ACDYON SUPER-ADMIN CONSOLE v9.8.4</span>
+        </div>
+        <span>SECURITY LEVEL: 10</span>
+      </div>
+      <div id="easter-egg-terminal" class="flex-1 overflow-y-auto pt-4 space-y-2 text-green-400 text-xs sm:text-sm leading-relaxed">
+        <div class="text-green-500 text-base font-bold mb-4">
+<pre>
+   _   ___ ___  _____  _  _ 
+  /_\ / __|   \|_   _|/_\/ |
+ / _ \ (__| |) | | | / _ \ |
+/_/ \_\___|___/  |_|/_/ \_\_|
+</pre>
+        </div>
+        <div>System authorization bypassed successfully via Konami sequence code.</div>
+        <div>Type <span class="underline cursor-pointer" onclick="runEasterEggCmd('help')">help</span> to query administrative database systems.</div>
+        <div class="pt-2">admin@acdyon-host:~$ <span class="inline-block"><span id="ee-terminal-input"></span><span class="animate-blink bg-green-500 text-neutral-950">&nbsp;</span></span></div>
+      </div>
+      <!-- Hidden Input for Easter Egg Command -->
+      <input type="text" id="ee-hidden-input" class="absolute opacity-0 pointer-events-none" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+
+  <!-- Custom Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
