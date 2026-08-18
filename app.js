@@ -5,7 +5,26 @@ document.addEventListener('DOMContentLoaded', () => {
   lucide.createIcons();
 
   // ==========================================
-  // 1. Theme Toggle (Dark / Light Mode)
+  // 1. Scroll Reveal Animations (IntersectionObserver)
+  // ==========================================
+  const revealElements = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('reveal-visible');
+        // Unobserve once animated
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+
+  revealElements.forEach(el => revealObserver.observe(el));
+
+  // ==========================================
+  // 2. Theme Toggle (Dark / Light Mode)
   // ==========================================
   const themeToggleBtn = document.getElementById('theme-toggle');
   
@@ -30,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 2. Mobile Navigation Drawer Toggle
+  // 3. Mobile Navigation Drawer Toggle
   // ==========================================
   const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
@@ -48,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 3. Interactive Sandbox Terminal
+  // 4. Interactive Sandbox Terminal
   // ==========================================
   const terminalBody = document.getElementById('terminal-body');
   const terminalHiddenInput = document.getElementById('terminal-hidden-input');
@@ -133,11 +152,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function rebindTerminalElements() {
-    // Re-query newly created DOM nodes in body
     const newBuffer = document.getElementById('terminal-input-buffer');
     const newCursor = document.getElementById('terminal-cursor-line');
-    
-    // Update active references
     if (newBuffer) {
       newBuffer.textContent = terminalHiddenInput.value;
     }
@@ -146,15 +162,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function printLine(htmlContent, delay = 0) {
     return new Promise(resolve => {
       setTimeout(() => {
-        // Create line node
         const line = document.createElement('div');
         line.innerHTML = htmlContent;
-        
-        // Insert before the cursor line
         const cursorParent = document.getElementById('terminal-cursor-line').parentNode;
         terminalBody.insertBefore(line, cursorParent);
-        
-        // Auto scroll
         terminalBody.scrollTop = terminalBody.scrollHeight;
         resolve();
       }, delay);
@@ -187,12 +198,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cleanCmd === 'help') {
       await printLine('<div class="text-brand-400 font-semibold mb-1">Available Commands:</div>', 50);
       await printLine('<div class="grid grid-cols-4 gap-2 max-w-md"><div>  run</div><div class="col-span-3">- Simulates a full, resilient scrape operation</div></div>', 50);
+      await printLine('<div class="grid grid-cols-4 gap-2 max-w-md"><div>  status</div><div class="col-span-3">- Displays VM runtime and container status</div></div>', 50);
       await printLine('<div class="grid grid-cols-4 gap-2 max-w-md"><div>  stealth</div><div class="col-span-3">- Displays automated bot-bypass stealth parameters</div></div>', 50);
       await printLine('<div class="grid grid-cols-4 gap-2 max-w-md"><div>  metrics</div><div class="col-span-3">- Prints local server/sandbox operational specs</div></div>', 50);
       await printLine('<div class="grid grid-cols-4 gap-2 max-w-md"><div>  about</div><div class="col-span-3">- Short description of the Acdyon Sandbox concept</div></div>', 50);
       await printLine('<div class="grid grid-cols-4 gap-2 max-w-md"><div>  clear</div><div class="col-span-3">- Clears the terminal screen</div></div>', 50);
     } else if (cleanCmd === 'run') {
       await runScrapeSimulation();
+    } else if (cleanCmd === 'status') {
+      await printStatus();
     } else if (cleanCmd === 'stealth') {
       await printStealthParameters();
     } else if (cleanCmd === 'metrics') {
@@ -211,30 +225,70 @@ document.addEventListener('DOMContentLoaded', () => {
     terminalBody.scrollTop = terminalBody.scrollHeight;
   }
 
+  // Simulated Typing Effect for Button Clicks
+  function simulateUserTyping(commandText) {
+    return new Promise(async (resolve) => {
+      isTerminalRunning = true;
+      terminalCursorLine.classList.remove('hidden');
+      terminalHiddenInput.blur();
+      
+      terminalHiddenInput.value = '';
+      terminalInputBuffer.textContent = '';
+      
+      // Type character by character
+      for (let i = 0; i < commandText.length; i++) {
+        await new Promise(r => setTimeout(r, 120));
+        terminalInputBuffer.textContent += commandText[i];
+      }
+      
+      // Wait a moment and then press enter
+      await new Promise(r => setTimeout(r, 300));
+      const textToRun = terminalInputBuffer.textContent;
+      terminalInputBuffer.textContent = '';
+      isTerminalRunning = false;
+      await executeCommand(textToRun);
+      resolve();
+    });
+  }
+
   async function runScrapeSimulation() {
-    await printLine('<div class="text-yellow-500 font-semibold">[INFO] Starting ephemeral sandbox container...</div>', 100);
-    await printLine('Provisioning virtual environment: micro-vm-78a2bc (Firecracker)... <span class="text-emerald-500 font-semibold">[READY]</span>', 200);
-    await printLine('Attaching network tunnel interfaces: subnet-10.0.12.0/24... <span class="text-emerald-500 font-semibold">[READY]</span>', 150);
-    await printLine('Acquiring clean residential proxy socket... <span class="text-brand-400">Rotated to IP: 167.99.121.4 (Chicago, US)</span>', 300);
-    await printLine('Injecting anti-fingerprint profiles (Playwright Stealth Engine)...', 250);
-    await printLine('  - navigator.webdriver: spoofed <span class="text-emerald-500">✔</span>', 100);
-    await printLine('  - navigator.permissions.query: patched <span class="text-emerald-500">✔</span>', 100);
-    await printLine('  - WebGL Vendor/Renderer overrides: Apple M3/Apple GPU <span class="text-emerald-500">✔</span>', 120);
-    await printLine('Opening headless browser session against protected target:', 200);
-    await printLine('  <span class="text-indigo-400 font-semibold">https://indeed.com/jobs?q=frontend+engineer</span>', 100);
-    await printLine('Establishing secure TLS 1.3 socket handshake... <span class="text-emerald-500">Success (240ms)</span>', 200);
-    await printLine('Evaluating behavioral profile... simulating human-like cursor drag and hover curves...', 400);
-    await printLine('DOM complete. Crawling page tree markup...', 250);
-    await printLine('<div class="text-yellow-500">[INFO] Selector check: CSS class lists have changed overnight!</div>', 300);
-    await printLine('<div class="text-blue-400">[FALLBACK] CSS parser failed. Launching resilient JSON-LD parser...</div>', 250);
-    await printLine('<div class="text-emerald-500">[SUCCESS] Extracted JSON-LD structured schemas from body script headers!</div>', 300);
-    await printLine('<div class="text-slate-400 mt-2">------ PARSED LISTINGS ------</div>', 100);
-    await printLine('<div class="text-slate-400">1. { title: "Senior Frontend Developer", company: "Acdyon Technologies", salary: "$140,000" }</div>', 100);
-    await printLine('<div class="text-slate-400">2. { title: "React UX Architect", company: "Sandbox Labs", salary: "Competitive" }</div>', 100);
-    await printLine('<div class="text-slate-400">3. { title: "Lead Systems Engineer", company: "Crawler Labs", salary: "$165,000" }</div>', 100);
-    await printLine('<div class="text-slate-400">-----------------------------</div>', 50);
-    await printLine('<div class="text-emerald-500 font-semibold">[SUCCESS] Extracted 3 complete jobs. Terminating sandbox container...</div>', 200);
-    await printLine('Virtual container destroyed safely. Operation took 3.24 seconds.', 150);
+    await printLine('<div class="text-yellow-500 font-semibold">[INFO] Allocating sandbox resources...</div>', 80);
+    await printLine('Provisioning virtual environment: micro-vm-78a2bc (Firecracker)... <span class="text-emerald-500 font-semibold">[READY]</span>', 150);
+    await printLine('Attaching network tunnel interfaces: subnet-10.0.12.0/24... <span class="text-emerald-500 font-semibold">[READY]</span>', 100);
+    await printLine('<div class="text-yellow-500 font-semibold">[INFO] Launching browser container...</div>', 120);
+    await printLine('Initializing Headless Chrome session parameters... <span class="text-emerald-500 font-semibold">[READY]</span>', 150);
+    await printLine('<div class="text-emerald-500 font-semibold">[SUCCESS] Headless browser session created.</div>', 100);
+    await printLine('<div class="text-yellow-500 font-semibold">[INFO] Rotating residential proxy socket...</div>', 150);
+    await printLine('Connected proxy endpoint: Chicago backconnect subnet... <span class="text-brand-400">Rotated to IP: 167.99.121.4 (US)</span>', 200);
+    await printLine('Injecting anti-fingerprint profiles (Playwright Stealth Engine)...', 200);
+    await printLine('  - navigator.webdriver: spoofed <span class="text-emerald-500">✔</span>', 80);
+    await printLine('  - navigator.permissions.query: patched <span class="text-emerald-500">✔</span>', 80);
+    await printLine('  - WebGL Vendor/Renderer overrides: Apple M3 Max/Apple GPU <span class="text-emerald-500">✔</span>', 100);
+    await printLine('Opening remote browser socket against protected target:', 150);
+    await printLine('  <span class="text-indigo-400 font-semibold">https://indeed.com/jobs?q=frontend+engineer</span>', 80);
+    await printLine('Establishing secure TLS 1.3 socket handshake... <span class="text-emerald-500">Success (240ms)</span>', 150);
+    await printLine('Evaluating behavioral profile... simulating human-like cursor drag and hover curves...', 300);
+    await printLine('DOM complete. Crawling page tree markup...', 200);
+    await printLine('<div class="text-yellow-500">[INFO] Selector check: CSS class lists have changed overnight!</div>', 250);
+    await printLine('<div class="text-blue-400">[FALLBACK] CSS parser failed. Launching resilient JSON-LD parser...</div>', 200);
+    await printLine('<div class="text-emerald-500">[SUCCESS] Extracted JSON-LD structured schemas from body script headers!</div>', 250);
+    await printLine('<div class="text-slate-400 mt-2">------ PARSED LISTINGS ------</div>', 80);
+    await printLine('<div class="text-slate-400">1. { title: "Senior Frontend Developer", company: "Acdyon Technologies", salary: "$140,000" }</div>', 80);
+    await printLine('<div class="text-slate-400">2. { title: "React UX Architect", company: "Sandbox Labs", salary: "Competitive" }</div>', 80);
+    await printLine('<div class="text-slate-400">3. { title: "Lead Systems Engineer", company: "Crawler Labs", salary: "$165,000" }</div>', 80);
+    await printLine('<div class="text-slate-400">-----------------------------</div>', 40);
+    await printLine('<div class="text-emerald-500 font-semibold">[SUCCESS] Extracted 3 complete jobs. Terminating sandbox container...</div>', 150);
+    await printLine('Virtual container destroyed safely. Operation took 3.24 seconds.', 100);
+  }
+
+  async function printStatus() {
+    await printLine('<div class="text-brand-400 font-semibold mb-1">Acdyon VM Runtime Status:</div>', 50);
+    await printLine('  Container ID   : sandbox-vm-78a2bc', 60);
+    await printLine('  Virtualization : Firecracker v1.4.0 (Isolated Kernel)', 60);
+    await printLine('  Status         : Idle (Session Terminated)', 60);
+    await printLine('  Resident Proxy : Rotated (Chicago, US - Healthy)', 80);
+    await printLine('  Memory Usage   : 142 MB / 1024 MB', 60);
+    await printLine('  CPU Util       : 0.02% (Idle)', 60);
   }
 
   async function printStealthParameters() {
@@ -256,11 +310,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.triggerDemoRun = function() {
-    executeCommand('run');
+    if (isTerminalRunning) return;
+    simulateUserTyping('run');
   };
 
   // ==========================================
-  // 4. Konami Code Easter Egg
+  // 5. Konami Code Easter Egg
   // ==========================================
   const konamiCode = [
     'ArrowUp', 'ArrowUp', 
@@ -288,8 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
         konamiPosition = 0;
       }
     } else {
-      // Reset position if key doesn't match
-      // But check if it matches the first key to start over
       konamiPosition = (key === konamiCode[0].toLowerCase()) ? 1 : 0;
     }
   });
@@ -331,7 +384,6 @@ document.addEventListener('DOMContentLoaded', () => {
     eeModal.classList.add('opacity-100');
     eeHiddenInput.focus();
     
-    // Clear ee terminal command buffer
     eeTerminalInput.textContent = '';
     eeHiddenInput.value = '';
   }
@@ -412,13 +464,12 @@ document.addEventListener('DOMContentLoaded', () => {
     eeTerminal.scrollTop = eeTerminal.scrollHeight;
   }
 
-  // Expose easter egg command execution for clicks in the message
   window.runEasterEggCmd = function(cmd) {
     executeEeCommand(cmd);
   };
 
   // ==========================================
-  // 5. Cmd+K / Ctrl+K Command Palette Shortcut
+  // 6. Cmd+K / Ctrl+K Command Palette Shortcut
   // ==========================================
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -429,7 +480,6 @@ document.addEventListener('DOMContentLoaded', () => {
         demoSection.scrollIntoView({ behavior: 'smooth' });
         setTimeout(() => {
           terminalHiddenInput.focus();
-          // Print quick note about focus
           const cursorParent = document.getElementById('terminal-cursor-line').parentNode;
           const msg = document.createElement('div');
           msg.innerHTML = '<span class="text-indigo-400 font-semibold">[SYSTEM] Terminal focused. Try entering "run" or "stealth".</span>';

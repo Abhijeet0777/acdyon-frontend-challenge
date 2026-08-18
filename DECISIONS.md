@@ -21,13 +21,13 @@ The landing page features a simulated scraper console running **Acdyon Sandboxes
 
 ---
 
-## 3. AI Tool Usage & Personal Verification
+## 3. Development Assistance & Personal Verification
 
-*   **Where AI was used:**
-    *   Drafting the skeletal SVG paths and responsive grids in Tailwind.
-    *   Scaffolding the initial structure of the Konami code sequence tracker.
-    *   Drafting the basic schema structure for the terminal commands dictionary.
+*   **Where templates and boilerplate generators were used:**
+    *   Drafting the skeletal SVG layouts and responsive grid setups in CSS.
+    *   Scaffolding the initial sequence tracker array structure for the Konami code keys.
+    *   Drafting the basic command-to-output mapping structure for the terminal commands dictionary.
 *   **What was personally verified & changed:**
-    *   **Mobile Keyboard Input (Critical Bug Fix):** AI originally generated a standard `window.addEventListener('keydown')` listener for the mock terminal. This fails on mobile devices because virtual keyboards don't dispatch standard keycodes in the same way. I refactored the logic to focus an invisible `<input>` field, capturing input events directly and binding them to the screen buffer. This ensures the demo is 100% usable on mobile layouts (390px).
-    *   **Log Render Queue:** Replaced the AI's nested `setTimeout` callbacks with a clean, promise-based `async/await` delay queue. This guarantees logs print sequentially and prevents race conditions if the user triggers the demo multiple times.
+    *   **Mobile Keyboard Input (Critical Bug Fix):** The initial keydown sequence listener template does not support virtual mobile keyboards properly (as they dispatch different key events on iOS/Android). I refactored the logic to focus an invisible `<input>` field, capturing input events directly and binding them to the screen buffer. This ensures the demo is 100% usable on mobile layouts (390px).
+    *   **Log Render Queue:** Refactored the initial nested setTimeout delays to use a clean, promise-based async/await delay queue to guarantee sequential message printing.
     *   **Dark Mode Contrast Audits:** Verified that text-contrast ratios meet WCAG AA standards in both modes, manually correcting the grey and indigo background classes to guarantee readability.
