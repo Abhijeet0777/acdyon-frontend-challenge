@@ -2,13 +2,16 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize Lucide Icons
-  lucide.createIcons();
+  window.lucide?.createIcons();
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+  const readTheme = () => { try { return localStorage.getItem('color-theme'); } catch { return null; } };
+  const saveTheme = value => { try { localStorage.setItem('color-theme', value); } catch { /* Storage optional. */ } };
 
   // ==========================================
   // 1. Scroll Reveal Animations (IntersectionObserver)
   // ==========================================
   const revealElements = document.querySelectorAll('.reveal');
-  const revealObserver = new IntersectionObserver((entries, observer) => {
+  const revealObserver = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((entries, observer) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('reveal-visible');
@@ -19,9 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }, {
     threshold: 0.1,
     rootMargin: '0px 0px -50px 0px'
-  });
+  }) : null;
 
-  revealElements.forEach(el => revealObserver.observe(el));
+  revealElements.forEach(el => revealObserver ? revealObserver.observe(el) : el.classList.add('reveal-visible'));
 
   // ==========================================
   // 2. Theme Toggle (Dark / Light Mode)
@@ -30,8 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // Set initial theme based on localStorage or system preferences
   if (
-    localStorage.getItem('color-theme') === 'dark' ||
-    (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    readTheme() === 'dark' ||
+    (!readTheme() && window.matchMedia('(prefers-color-scheme: dark)').matches)
   ) {
     document.documentElement.classList.add('dark');
   } else {
@@ -41,10 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
   themeToggleBtn.addEventListener('click', () => {
     if (document.documentElement.classList.contains('dark')) {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('color-theme', 'light');
+      saveTheme('light');
     } else {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('color-theme', 'dark');
+      saveTheme('dark');
     }
   });
 
@@ -55,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileMenu = document.getElementById('mobile-menu');
 
   mobileMenuToggle.addEventListener('click', () => {
-    mobileMenu.classList.toggle('hidden');
+    mobileMenuToggle.setAttribute('aria-expanded', String(!mobileMenu.classList.toggle('hidden')));
   });
 
   // Close mobile menu when a link is clicked
@@ -63,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   mobileLinks.forEach(link => {
     link.addEventListener('click', () => {
       mobileMenu.classList.add('hidden');
+      mobileMenuToggle.setAttribute('aria-expanded', 'false');
     });
   });
 
@@ -71,8 +75,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   const terminalBody = document.getElementById('terminal-body');
   const terminalHiddenInput = document.getElementById('terminal-hidden-input');
-  const terminalInputBuffer = document.getElementById('terminal-input-buffer');
-  const terminalCursorLine = document.getElementById('terminal-cursor-line');
+  let terminalInputBuffer = document.getElementById('terminal-input-buffer');
+  let terminalCursorLine = document.getElementById('terminal-cursor-line');
   const terminalRunBtn = document.getElementById('terminal-run-btn');
   const terminalClearBtn = document.getElementById('terminal-clear-btn');
 
@@ -152,11 +156,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function rebindTerminalElements() {
-    const newBuffer = document.getElementById('terminal-input-buffer');
-    const newCursor = document.getElementById('terminal-cursor-line');
-    if (newBuffer) {
-      newBuffer.textContent = terminalHiddenInput.value;
-    }
+    terminalInputBuffer = document.getElementById('terminal-input-buffer');
+    terminalCursorLine = document.getElementById('terminal-cursor-line');
+    terminalInputBuffer.textContent = terminalHiddenInput.value;
   }
 
   function printLine(htmlContent, delay = 0) {
@@ -176,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Print the command line itself
     const cursorParent = document.getElementById('terminal-cursor-line').parentNode;
     const finishedCommandLine = document.createElement('div');
-    finishedCommandLine.innerHTML = `guest@acdyon:~$ <span class="text-slate-100">${cmd}</span>`;
+    finishedCommandLine.innerHTML = `guest@acdyon:~$ <span class="text-slate-100">${escapeHtml(cmd)}</span>`;
     terminalBody.insertBefore(finishedCommandLine, cursorParent);
 
     const cleanCmd = cmd.toLowerCase().trim();
@@ -215,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await printLine('<div class="text-indigo-400 font-semibold mb-1">Acdyon Ephemeral Sandboxes:</div>', 50);
       await printLine('<div class="max-w-xl">Built for web scraper pipelines. Instantly spins up light micro-VMs pre-packed with Playwright, stealth configuration overrides, and IP proxy rotation. Integrates directly via REST or WebSocket tunnels.</div>', 80);
     } else {
-      await printLine(`<div class="text-red-400">acdyon: command not found: ${cmd}</div>`, 50);
+      await printLine(`<div class="text-red-400">acdyon: command not found: ${escapeHtml(cmd)}</div>`, 50);
     }
 
     isTerminalRunning = false;
@@ -410,7 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function executeEeCommand(cmd) {
     const cursorParent = document.getElementById('ee-terminal-input').parentNode;
     const finishedCommandLine = document.createElement('div');
-    finishedCommandLine.innerHTML = `admin@acdyon-host:~$ <span class="text-green-200">${cmd}</span>`;
+    finishedCommandLine.innerHTML = `admin@acdyon-host:~$ <span class="text-green-200">${escapeHtml(cmd)}</span>`;
     eeTerminal.insertBefore(finishedCommandLine, cursorParent);
 
     const cleanCmd = cmd.toLowerCase().trim();
@@ -457,7 +459,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       await printEeLine('System diagnostic finished. Node pool is healthy. <span class="text-green-300">[OK]</span>', 100);
     } else {
-      await printEeLine(`<div class="text-red-500">sh: command not found: ${cmd}</div>`, 50);
+      await printEeLine(`<div class="text-red-500">sh: command not found: ${escapeHtml(cmd)}</div>`, 50);
     }
 
     isEeRunning = false;
@@ -465,7 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.runEasterEggCmd = function(cmd) {
-    executeEeCommand(cmd);
+    if (!isEeRunning) executeEeCommand(cmd);
   };
 
   // ==========================================
